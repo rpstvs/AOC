@@ -11,7 +11,7 @@ roygbvroygbv
 01234567891011
 */
 func main() {
-	file, err := os.Open("sampleinput.txt")
+	file, err := os.Open("input.txt")
 
 	if err != nil {
 		return
@@ -23,52 +23,65 @@ func main() {
 		return
 	}
 
-	waypointBasic := []byte{'r', 'o', 'y', 'g', 'b', 'v'}
+	waypointMap := map[byte]int{
+		'r': 1,
+		'o': 2,
+		'y': 3,
+		'g': 4,
+		'b': 5,
+		'v': 6,
+	}
 	arrangedData := arrangeData(data)
 
-	fastPointer := 02
 	index := 0
 	steps := 0
 	for {
-		if index == len(arrangedData) {
+		if index+1 == len(arrangedData) {
 			break
 		}
-		if fastPointer == len(waypointBasic) {
-			fastPointer = 0
-			steps++
-			continue
-		}
-		if waypointBasic[fastPointer] == arrangedData[index] {
-			index++
-			fastPointer++
+
+		if arrangedData[index+1] == arrangedData[index] {
+			steps += 6
+			fmt.Printf("adding %d: start: %c, end: %c \n", 6, arrangedData[index], arrangedData[index+1])
 		} else {
-			fastPointer++
+			dist := waypointMap[arrangedData[index+1]] - waypointMap[arrangedData[index]]
+
+			if dist < 0 {
+				dist += 6
+			}
+			fmt.Printf("adding %d: start: %c, end: %c \n", dist, arrangedData[index], arrangedData[index+1])
+			steps += dist
 		}
-		steps++
+		index++
 	}
 
-	fmt.Println(steps)
+	fmt.Println(steps + 6)
 
 }
 
-/*
-cant add I it needs to be the delta between the last position we were.
-maybe 2 pointers
-*/
-
 func arrangeData(dat []byte) []byte {
 	waypointBasic := []byte{'r', 'o', 'y', 'g', 'b', 'v'}
+	freq := make(map[byte]any)
 	slowPointer := 0
 	fastPointer := 0
 	index := 0
+	curr := byte('r')
+
+	for _, ch := range dat {
+		if _, exists := freq[ch]; !exists {
+			freq[ch] = true
+		}
+	}
 
 	for index < len(waypointBasic) {
 		if fastPointer == len(dat) {
 			index++
 			fastPointer = slowPointer
+			delete(freq, curr)
+			curr = calculateMaxDistChar(curr, freq)
 			continue
 		}
-		if waypointBasic[index] == dat[fastPointer] {
+		if curr == dat[fastPointer] {
 			dat[slowPointer], dat[fastPointer] = dat[fastPointer], dat[slowPointer]
 			slowPointer++
 		}
@@ -76,4 +89,36 @@ func arrangeData(dat []byte) []byte {
 	}
 	fmt.Println(string(dat))
 	return dat
+}
+
+/*
+The data needs to be re arranged... to maximize distance
+*/
+
+func calculateMaxDistChar(curr byte, availableWay map[byte]any) byte {
+	waypointMap := map[byte]int{
+		'r': 1,
+		'o': 2,
+		'y': 3,
+		'g': 4,
+		'b': 5,
+		'v': 6,
+	}
+
+	var maxDist int
+	var res byte
+
+	for k, _ := range availableWay {
+		dist := waypointMap[k] - waypointMap[curr]
+
+		if dist <= 0 {
+			dist += 6
+		}
+
+		if dist >= maxDist {
+			maxDist = dist
+			res = k
+		}
+	}
+	return res
 }
