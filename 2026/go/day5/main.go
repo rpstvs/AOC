@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"io"
 	"os"
 	"strconv"
@@ -30,24 +31,60 @@ func main() {
 		}
 		queue = newQueue
 	}
+
+	freqMap := make(map[int]bool)
+	sum := 0
+	for _, item := range queue {
+		if _, exists := freqMap[item.val]; !exists {
+			sum += item.val
+		}
+	}
+	fmt.Println(sum)
 }
 
 func calculatePress(button string, prevVal int) int {
-	op := button[1 : len(button)-1]
+	op := button[1]
 	switch op {
-	case op == '*':
+	case '*':
 		num, _ := strconv.Atoi(string(button[1 : len(button)-1]))
 		return prevVal * num
-	case button[1] == '/':
-		num, _ := strconv.Atoi(string(button[2]))
+	case '/':
+		num, _ := strconv.Atoi(string(button[1 : len(button)-1]))
 		return prevVal / num
-	case strings.Contains(button, "bksp"):
-		return prevVal % 10
-	case strings.Contains(button, "oct"):
 
-		return
 	default:
-		num, _ := strconv.Atoi(string(button[2]))
+		num, _ := strconv.Atoi(string(button[1 : len(button)-1]))
 		return prevVal*10 + num
 	}
+
+	if strings.Contains(button, "bksp") {
+		return prevVal % 10
+	}
+
+	if strings.Contains(button, "oct") {
+		return 1
+	}
+	if strings.Contains(button, "oct") {
+		return 1
+	}
+	if strings.Contains(button, "->") {
+		return 1
+	}
+	return 0
+}
+
+func decToOct(num int) int {
+	i := 0
+	res := 0
+	for num > 0 {
+		overflow := 0
+		remainder := num % 10
+		remainder += overflow
+		if remainder > 7 {
+			overflow = 1
+			remainder = 0
+		}
+		res += remainder*8 ^ i
+	}
+	return res
 }
