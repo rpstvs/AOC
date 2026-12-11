@@ -9,7 +9,7 @@ import (
 )
 
 func main() {
-	file, _ := os.Open("sampleinput.txt")
+	file, _ := os.Open("input.txt")
 
 	dat, _ := io.ReadAll(file)
 
@@ -36,6 +36,7 @@ func main() {
 	sum := 0
 	for _, item := range queue {
 		if _, exists := freqMap[item.val]; !exists {
+			freqMap[item.val] = true
 			sum += item.val
 		}
 	}
@@ -44,12 +45,29 @@ func main() {
 
 func calculatePress(button string, prevVal int) int {
 	op := button[1]
+	operation := button[1 : len(button)-1]
+	fmt.Println(operation)
+	if strings.Contains(operation, "bksp") {
+		return prevVal / 10
+	}
+
+	if strings.Contains(operation, "oct") {
+
+		return decToOct(prevVal)
+	}
+	if strings.Contains(operation, "->") {
+		nums := strings.Split(operation, "->")
+		return replaceNum(nums[0], nums[1], prevVal)
+	}
 	switch op {
 	case '*':
-		num, _ := strconv.Atoi(string(button[1 : len(button)-1]))
+		num, _ := strconv.Atoi(string(button[2 : len(button)-1]))
 		return prevVal * num
 	case '/':
-		num, _ := strconv.Atoi(string(button[1 : len(button)-1]))
+		if prevVal == 0 {
+			return 0
+		}
+		num, _ := strconv.Atoi(string(button[2 : len(button)-1]))
 		return prevVal / num
 
 	default:
@@ -57,34 +75,21 @@ func calculatePress(button string, prevVal int) int {
 		return prevVal*10 + num
 	}
 
-	if strings.Contains(button, "bksp") {
-		return prevVal % 10
-	}
-
-	if strings.Contains(button, "oct") {
-		return 1
-	}
-	if strings.Contains(button, "oct") {
-		return 1
-	}
-	if strings.Contains(button, "->") {
-		return 1
-	}
-	return 0
 }
 
 func decToOct(num int) int {
-	i := 0
-	res := 0
-	for num > 0 {
-		overflow := 0
-		remainder := num % 10
-		remainder += overflow
-		if remainder > 7 {
-			overflow = 1
-			remainder = 0
-		}
-		res += remainder*8 ^ i
-	}
+	oct := fmt.Sprintf("%o", num)
+	res, _ := strconv.Atoi(oct)
 	return res
+}
+
+func replaceNum(actual string, target string, prevVal int) int {
+
+	s := strconv.Itoa(prevVal)
+
+	new_s := strings.ReplaceAll(s, actual, target)
+
+	num, _ := strconv.Atoi(new_s)
+	fmt.Println(prevVal, num, target)
+	return num
 }
