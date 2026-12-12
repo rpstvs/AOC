@@ -41,12 +41,39 @@ func main() {
 		}
 	}
 	fmt.Println(sum)
+	part2(buttons)
+}
+
+func part2(buttons []string) {
+	queue := []int{0}
+	freqMap := map[int]bool{}
+
+	for len(queue) > 0 {
+		val := queue[0]
+		queue = queue[1:]
+
+		for _, button := range buttons {
+			press := calculatePress(button, val)
+
+			if press < 10000 && !freqMap[press] {
+				queue = append(queue, press)
+				freqMap[press] = true
+			}
+		}
+	}
+
+	sum := 0
+
+	for val, _ := range freqMap {
+		sum += val
+	}
+
+	fmt.Printf("pt 2 sol: %d", sum)
 }
 
 func calculatePress(button string, prevVal int) int {
 	op := button[1]
 	operation := button[1 : len(button)-1]
-	fmt.Println(operation)
 	if strings.Contains(operation, "bksp") {
 		return prevVal / 10
 	}
@@ -90,6 +117,5 @@ func replaceNum(actual string, target string, prevVal int) int {
 	new_s := strings.ReplaceAll(s, actual, target)
 
 	num, _ := strconv.Atoi(new_s)
-	fmt.Println(prevVal, num, target)
 	return num
 }
