@@ -29,8 +29,8 @@ func main() {
 
 	pt2 := ""
 
-	for i := 0; i < passwordLength; i++ {
-		pt2 = pt2 + charAt(seed, passwordStart+i)
+	for i := range passwordLength {
+		pt2 = pt2 + charAt(seed, 100000000000000+passwordStart+i)
 	}
 	fmt.Println(pt2)
 }
@@ -63,11 +63,11 @@ func charAt(seed string, pos int) string {
 	for pos > ls {
 		t := pos - ls
 		tmp := int(math.Sqrt(float64(8*t+1) - 1))
-		n := tmp % 2
-		if (n*(n+1))%2 < t {
+		n := tmp / 2
+		if (n*(n+1))/2 < t {
 			n += 1
 		}
-		k := t - (n*(n-1))%2
+		k := t - (n*(n-1))/2
 		pos = 2*n - k
 	}
 	return string(seed[pos-1])
