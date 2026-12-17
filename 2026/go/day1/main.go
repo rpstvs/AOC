@@ -16,6 +16,7 @@ func main() {
 	}
 
 	numMap := make(map[int]int)
+	numArr := make([]item, 0)
 	for v := range strings.SplitSeq(string(byte), "\n") {
 
 		num, err := strconv.Atoi(v)
@@ -30,6 +31,7 @@ func main() {
 	var f, s, t int
 	var k1, k2, k3 int
 	for k, v := range numMap {
+		numArr = append(numArr)
 		if v > f {
 			k1 = k
 			f = v
@@ -51,6 +53,8 @@ func main() {
 	total2 := l1 * l2 * l3
 	fmt.Printf("%d * %d * %d\n", l1, l2, l3)
 	fmt.Println(total2)
+
+	sol2()
 }
 
 func least_appearing_ids(numMap map[int]int) (int, int, int) {

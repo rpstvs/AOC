@@ -8,7 +8,7 @@ import (
 
 func main() {
 
-	dat, err := os.ReadFile("input.txt")
+	dat, err := os.ReadFile("sampleinput.txt")
 
 	if err != nil {
 		return
@@ -30,6 +30,13 @@ func main() {
 
 				if grid[j+n][i] == "#" && grid[j][i+n] == "#" && grid[j+n][i+n] == "#" {
 					squareCounter++
+				}
+
+				if i != 0 && i != 5 {
+					delta := len(grid[0]) - i
+					if grid[delta][i] == "#" && grid[j+i][i+n] == "#" && grid[j+n][n] == "#" {
+						squareCounter++
+					}
 				}
 				n++
 			}
